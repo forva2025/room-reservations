@@ -4,7 +4,11 @@
 
 Reserve a room, check recurring conflicts and manage timed waitlist offers. Reservations use half-open UTC intervals. Weekly preview checks each requested date, while all-or-nothing booking repeats the conflict check inside a transaction. Releasing a reservation offers the interval to the next member for five minutes.
 
-**Browser-only synthetic demo** · [Build and preview locally](demo/README.md). Book a different time, add a waiting member and investigate recurring conflicts. The React UI runs project rules in this tab and simulates service calls. It has no hosted backend, authentication, PostgreSQL or real multi-user behavior. Use fictitious data and **Reset demo** to start over.
+**[Try the live Room Reservations demo](https://forva2025.github.io/room-reservations/)** · [Build and preview locally](demo/README.md)
+
+This browser-only demo uses synthetic data. Try booking a slot, joining the waitlist and previewing weekly conflicts. Changes normally survive reloads in this tab. Select **Reset demo** to start over. Use fictitious details only.
+
+GitHub Pages serves the React app. It simulates service calls in your browser without a hosted Node.js backend, authentication, PostgreSQL or shared multi-user bookings.
 
 ## Features
 
@@ -12,7 +16,7 @@ Reserve a room, check recurring conflicts and manage timed waitlist offers. Rese
 - Compare a weekly preview with all-or-nothing and available-only booking.
 - Release a reservation and follow a timed waitlist offer.
 
-**[Open the local application](http://127.0.0.1:4110/)** after starting the gateway. A public demo has not been deployed. The local link works only on a machine running this checkout.
+To try the full stack, [run the gateway locally](#run-locally) and [open the local application](http://127.0.0.1:4110/).
 
 ## Synthetic demo
 
@@ -150,4 +154,4 @@ node core/contracts.js
 
 Room booking batches are capped at 52 weeks. Times do not follow local daylight-saving changes. Queue fairness across overlapping intervals and server-side exclusion constraints still need work.
 
-The current implementation reads complete collections and serializes service writes. Production PostgreSQL, privilege separation on a real server, TLS, disaster recovery, accessibility, multi-user workloads and crash recovery still require staging evidence. No remote service or public demo is configured.
+The full-stack implementation reads complete collections and serializes service writes. Production PostgreSQL, privilege separation on a real server, TLS, disaster recovery, accessibility, multi-user workloads and crash recovery still require staging evidence.
