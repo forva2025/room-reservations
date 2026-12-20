@@ -1,0 +1,1 @@
+export const accent="#116257",description="Reserve a room, check recurring conflicts and manage timed waitlist offers.",metrics=[{"name":"Slots","path":"calendar.slots"},{"name":"Waiting","path":"queue.entries"},{"name":"Rooms","path":"inventory.rooms"}]
