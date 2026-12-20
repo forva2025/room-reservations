@@ -1,0 +1,11 @@
+#lab {max-width:1260px;margin:0 auto;padding:20px 3vw 0;color:#233446}
+#lab .bar {display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;justify-content:space-between}
+#lab .tag {font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:750;color:var(--brand)}
+#lab .note {font-size:14px;margin:5px 0;line-height:1.5}
+#lab button {border:1px solid var(--brand);background:white;color:var(--brand);font-size:14px;padding:9px 14px;min-height:40px}
+#lab button:hover,#lab button:focus-visible {color:white;background:var(--brand)}
+#lab summary {cursor:pointer;font-weight:700;color:var(--brand);margin-top:10px}
+#lab details {font-size:14px}
+#lab .steps {display:flex;flex-wrap:wrap;gap:7px}
+main {padding-top:16px}
+@media(max-width:640px){#lab{padding:14px 12px 0}#lab .bar{gap:5px}#lab .tag{font-size:11px}#lab .note{font-size:13px}#lab button{min-height:44px;padding:8px 10px}}

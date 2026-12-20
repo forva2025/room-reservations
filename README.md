@@ -4,6 +4,8 @@
 
 Reserve a room, check recurring conflicts and manage timed waitlist offers. Reservations use half-open UTC intervals. Weekly preview checks each requested date, while all-or-nothing booking repeats the conflict check inside a transaction. Releasing a reservation offers the interval to the next member for five minutes.
 
+**Browser-only synthetic demo** · [Build and preview locally](demo/README.md). Book a different time, add a waiting member and investigate recurring conflicts. The React UI runs project rules in this tab and simulates service calls. It has no hosted backend, authentication, PostgreSQL or real multi-user behavior. Use fictitious data and **Reset demo** to start over.
+
 ## Features
 
 - Find rooms by name and capacity, then inspect the occupied UTC intervals.
