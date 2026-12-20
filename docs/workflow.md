@@ -19,7 +19,7 @@ Run `npm test` from this repository.
 
 ## Extended workflow
 
-Set daily UTC hours before previewing a series. The preview is advisory and shared by operators. All mode rechecks each occurrence in the same transaction and aborts on any conflict. Available mode skips conflicts. Existing bookings survive hours changes. A week is seven UTC days, so local wall time can shift across daylight saving boundaries.
+Set daily UTC hours before previewing a series. The preview is advisory. Each preview replaces the previous results and operators see their own rows. All mode rechecks each occurrence in the same transaction and aborts on any conflict. Available mode skips conflicts. Existing bookings survive hours changes. A week is seven UTC days, so local wall time can shift across daylight saving boundaries.
 
 ### Preview or reserve weekly
 

@@ -1,20 +1,39 @@
 # Room reservations
 
+[![Local tests · 18 passed](docs/tests.svg)](docs/VERIFICATION.md) [![Demo · synthetic](docs/mode.svg)](docs/workflow.md) [![Release · prototype](docs/stage.svg)](#release-limitations)
+
 Reserve a room, check recurring conflicts and manage timed waitlist offers. Reservations use half-open UTC intervals. Weekly preview checks each requested date, while all-or-nothing booking repeats the conflict check inside a transaction. Releasing a reservation offers the interval to the next member for five minutes.
+
+## Features
+
+- Find rooms by name and capacity, then inspect the occupied UTC intervals.
+- Compare a weekly preview with all-or-nothing and available-only booking.
+- Release a reservation and follow a timed waitlist offer.
 
 **[Open the local application](http://127.0.0.1:4110/)** after starting the gateway. A public demo has not been deployed. The local link works only on a machine running this checkout.
 
-![Room reservations after the example workflow](docs/screenshots/dashboard.png)
+## Synthetic demo
+
+One occupied slot, a waiting member and a conflict in the first week.
+
+[![Room reservations desktop · One occupied slot, a waiting member and a conflict in the first week.](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png)
+
+<details>
+<summary>Mobile layout at 412 × 915</summary>
+
+![Room reservations in a narrow Chrome viewport](docs/screenshots/mobile.png)
+
+</details>
 
 [Mobile preview](docs/screenshots/mobile.png) · [Workflow details](docs/workflow.md) · [OpenAPI 3.1](docs/openapi.json) · [Operations](docs/OPERATIONS.md) · [Verification evidence](docs/VERIFICATION.md)
 
-These screenshots are captures from the running React app with synthetic data. The desktop viewport is 1440 × 1120 and the mobile viewport is 412 × 915. Both were captured after a browser reload.
+The badges summarize a local run and are updated manually. There is no CI result implied. These screenshots are captures from the running React app with synthetic data. The desktop viewport is 1440 × 1120 and the mobile viewport is 412 × 915. Both were captured after a browser reload.
 
 ## Run locally
 
 This repository is self-contained. Use Node.js 26 and npm 11. The workspace was tested on Windows with Node 26.15.1. The default backend runs embedded PostgreSQL using PGlite. No PostgreSQL daemon, Docker, API key or external service is needed for the local example.
 
-For a fresh clone, first restore the lockfile using `npm ci --registry=https://registry.npmjs.org`. The prepared local copy already has installed dependencies. From the repository root run
+For a fresh clone, first restore the lockfile using `npm ci --registry=https://registry.npmjs.org`. Skip restoration when the locked dependencies are already present. From the repository root run
 
 ```sh
 npm run build
@@ -35,6 +54,8 @@ Start with empty scratch storage and the default sample values. The All tab show
 
 ## Architecture
 
+This edition packages the original `01-booking` project under [app](app). Queue now keeps the booking type, member and open state with each eligibility record and marks the slot closed on release. The shared project selector has been replaced by a direct React import. The worker runtime, test utilities and storage code live in [core](core). No sibling checkout or parent workspace is required.
+
 ```text
 React UI → Node HTTP gateway → private child IPC → three Node workers
 inventory → room_reservations_<workspace>_inventory
@@ -54,9 +75,15 @@ The gateway serves the React bundle, validates requests and projects the role-sp
 - [Application definition](app/app.js) declares the commands. [Policy](app/policy.js) implements ownership and response filtering. [Gateway](core/start.js) and [worker](core/worker.js) form the runtime.
 - [SQL migration](core/migrations/001.sql), [domain tables](core/records.js) and [persistence adapter](core/db.js) implement durable records and message handling. Domain rows retain JSONB payloads and selected typed columns and constraints.
 
+### Storage and delivery
+
+Each worker has a separate store. The default PGlite data directory is `.data/` under the repository root. Ephemeral mode uses memory and loses changes at shutdown. Run a single gateway per data directory. The migration creates the inbox, outbox, service lock, audit and version tables. The record adapter builds a `domain_<collection>` table for each collection above, with ordered JSONB rows and selected generated columns. Version 2 binds a database to its project, workspace and service. Do not run the SQL file alone.
+
+A worker processes writes sequentially. The gateway checks each sender for one queued message every 150 ms. A later projection may lag the command response. The three workers share the gateway lifecycle and cannot be deployed as separate network replicas. See [staging instructions](deploy/STAGING.md).
+
 ## API reference
 
-Use GET /api for the combined dashboard, GET /v1/{service} for one projection or POST the documented command fields as JSON. The following request is for the local synthetic instance. It persists a write. Repeating the same key and body returns its original result.
+Use GET /api for the combined dashboard, GET /v1/{service} for one projection or POST the documented command fields as JSON. The following request is for the local synthetic instance. It persists a write. For an uncertain write, repeat the same command and key with the same identity, workspace, role and input while access still applies. A changed payload can return HTTP 409. A role change can also invalidate a prior receipt. Check the stored state before issuing a new key.
 
 ```powershell
 $body = '{"room":"1","start":"2027-05-03T09:00Z","end":"2027-05-03T10:00Z","member":"Ari","kind":"booking"}'
@@ -100,6 +127,8 @@ Use separate runtime and migrator identities. Only the local PGlite path was exe
 Follow the [migration and rollback procedure](docs/OPERATIONS.md). With only migration settings and LAB_WORKSPACE run `npm run migrate`. Then start the app with only restricted runtime credentials, matching workspace, LAB_ORIGIN, bearer identities and NODE_ENV=production. Verify ownership and grants before staging. The [Linux service template](deploy/room-reservations.service) has not been deployed. Use an HTTPS reverse proxy on the same host. Do not publicly expose demo mode.
 
 ## Tests and operation
+
+Run from the root with local demo defaults and unused test ports. The [local record](docs/VERIFICATION.md) distinguishes the latest build, unit and smoke checks from earlier browser evidence. The protected and browser commands below are optional additional checks.
 
 ```sh
 npm run build
